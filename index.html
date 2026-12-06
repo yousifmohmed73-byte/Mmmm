@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHADOW Z - THE DARK SIDE OF GAMING</title>
+    <style>
+        body {
+            background-color: #0b0b12;
+            color: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            justify-content: space-between;
+            text-align: center;
+        }
+        .header h1 {
+            color: #b042ff;
+            font-size: 28px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 15px rgba(176, 66, 255, 0.4);
+        }
+        .header p {
+            color: #8a8a9e;
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin-top: 0;
+        }
+        .card {
+            background: #151522;
+            border: 1px solid #8a2be2;
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 0 25px rgba(138, 43, 226, 0.2);
+            box-sizing: border-box;
+        }
+        .price {
+            color: #ff79c6;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #0b0b12;
+            border: 1px solid #2d2d44;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #8a2be2;
+            outline: none;
+        }
+        .btn {
+            width: 100%;
+            background: linear-gradient(45deg, #8a2be2, #b042ff);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn:active {
+            opacity: 0.8;
+        }
+        .footer {
+            font-size: 12px;
+            color: #6c6c85;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>SHADOW Z</h1>
+        <p>THE DARK SIDE OF GAMING</p>
+    </div>
+
+    <div class="card">
+        <div class="price">السعر: 65 جنيه</div>
+        <input type="text" id="phoneInput" placeholder="اكتب رقم هاتفك أو معرف اللعبة" />
+        <button class="btn" onclick="startPayment()">ادفع الآن تلقائياً</button>
+    </div>
+
+    <div class="footer">
+        © 2026 SHADOW Z - جميع الحقوق محفوظة
+    </div>
+
+    <script>
+        async function startPayment() {
+            const phone = document.getElementById('phoneInput').value;
+            if (!phone) {
+                alert('من فضلك أدخل البيانات المطلوبة أولاً');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/create-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        amount: 65,
+                        order_id: "SHADOW_" + Date.now(),
+                        description: "شراء من متجر SHADOW Z - رقم العميل: " + phone
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success && data.data && data.data.checkout_url) {
+                    // تحويل العميل إلى صفحة الدفع الخاصة بدفتر كاش
+                    window.location.href = data.data.checkout_url;
+                } else {
+                    alert(data.error || 'فشل الاتصال بخدمة الدفع.');
+                }
+            } catch (error) {
+                alert('حدث خطأ أثناء الاتصال بالسيرفر.');
+            }
+        }
+    </script>
+</body>
+</html>
